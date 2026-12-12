@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Rozpatrzenie zgłoszenia — Krąg{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card card-krag">
+      <div class="card-header bg-white fw-semibold">Zgłoszona treść (podgląd ograniczony wyłącznie do zgłoszenia)</div>
+      <div class="card-body">
+        <p class="small text-muted mb-2">
+          Zgłaszający: <strong>{{ zgloszenie.zglaszajacy.username }}</strong> &middot;
+          Typ: <strong>{{ zgloszenie.get_typ_obiektu_display }}</strong> &middot;
+          Status: <strong>{{ zgloszenie.get_status_display }}</strong>
+        </p>
+        <div class="alert alert-warning small">
+          <strong>Powód zgłoszenia:</strong> {{ zgloszenie.powod }}
+        </div>
+
+        {% if zgloszenie.post %}
+          <div class="border rounded p-3 bg-light">
+            <div class="small text-muted mb-1">Autor posta: <strong>{{ zgloszenie.post.autor.username }}</strong> ({{ zgloszenie.post.get_widocznosc_display }})</div>
+            <p class="mb-0" style="white-space: pre-line;">{{ zgloszenie.post.tresc }}</p>
+          </div>
+        {% elif zgloszenie.komentarz %}
+          <div class="border rounded p-3 bg-light">
+            <div class="small text-muted mb-1">Autor komentarza: <strong>{{ zgloszenie.komentarz.autor.username }}</strong></div>
+            <p class="mb-0" style="white-space: pre-line;">{{ zgloszenie.komentarz.tresc }}</p>
+          </div>
+        {% elif zgloszenie.zgloszony_uzytkownik %}
+          <div class="border rounded p-3 bg-light">
+            <div class="fw-semibold">Zgłoszony użytkownik: {{ zgloszenie.zgloszony_uzytkownik.username }}</div>
+            <div class="small text-muted">{{ zgloszenie.zgloszony_uzytkownik.opis|default:"Brak opisu." }}</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card card-krag">
+      <div class="card-header bg-white fw-semibold">Decyzja moderatora</div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.decyzja.id_for_label }}">Działanie</label>
+            {{ form.decyzja }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.czas_blokady_dni.id_for_label }}">Czas blokady (dni)</label>
+            {{ form.czas_blokady_dni }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.notatka.id_for_label }}">Notatka</label>
+            {{ form.notatka }}
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Zapisz decyzję</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

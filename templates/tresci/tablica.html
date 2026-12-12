@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Tablica — Krąg{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card card-krag mb-4">
+      <div class="card-body">
+        <h1 class="h5 fw-bold mb-3">Dodaj nowy wpis</h1>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            {{ form.tresc }}
+            {% for error in form.tresc.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label small" for="{{ form.zdjecie.id_for_label }}">Zdjęcie (opcjonalnie)</label>
+              {{ form.zdjecie }}
+              {% for error in form.zdjecie.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small" for="{{ form.widocznosc.id_for_label }}">Widoczność</label>
+              {{ form.widocznosc }}
+            </div>
+            <div class="col-md-3">
+              <button type="submit" class="btn btn-primary w-100">Opublikuj</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h2 class="h5 fw-bold mb-0">
+        {% if tag %}Posty z hashtagiem #{{ tag }}{% elif filtr == 'obserwowani' %}Obserwowani{% else %}Twoja tablica{% endif %}
+      </h2>
+      <div class="btn-group btn-group-sm">
+        <a href="{% url 'tresci:tablica' %}" class="btn {% if not filtr and not tag %}btn-primary{% else %}btn-outline-primary{% endif %}">Wszystkie</a>
+        <a href="{% url 'tresci:tablica' %}?filtr=obserwowani" class="btn {% if filtr == 'obserwowani' %}btn-primary{% else %}btn-outline-primary{% endif %}">Obserwowani</a>
+      </div>
+    </div>
+
+    {% for post in strona %}
+      {% include "tresci/_karta_posta.html" with post=post %}
+    {% empty %}
+      <div class="card card-krag p-4 text-center text-muted">
+        Brak postów na tablicy. Napisz pierwszy wpis lub zaproś znajomych!
+      </div>
+    {% endfor %}
+
+    {% if strona.has_other_pages %}
+      <nav aria-label="Stronicowanie tablicy" class="mt-4">
+        <ul class="pagination justify-content-center">
+          {% if strona.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ strona.previous_page_number }}{% if tag %}&tag={{ tag|urlencode }}{% endif %}{% if filtr %}&filtr={{ filtr }}{% endif %}">Poprzednia</a></li>
+          {% endif %}
+          <li class="page-item disabled"><span class="page-link">Strona {{ strona.number }} z {{ strona.paginator.num_pages }}</span></li>
+          {% if strona.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ strona.next_page_number }}{% if tag %}&tag={{ tag|urlencode }}{% endif %}{% if filtr %}&filtr={{ filtr }}{% endif %}">Następna</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card card-krag mb-3">
+      <div class="card-body">
+        <h3 class="h6 fw-bold">Twoje konto</h3>
+        <p class="small text-muted mb-2">Zalogowany jako <strong>{{ user.username }}</strong> ({{ user.get_rola_display }})</p>
+        <div class="d-grid gap-2">
+          <a href="{% url 'konta:moj_profil' %}" class="btn btn-outline-primary btn-sm">Mój profil</a>
+          <a href="{% url 'konta:edycja_profilu' %}" class="btn btn-outline-secondary btn-sm">Ustawienia prywatności</a>
+          <a href="{% url 'grupy:nowa' %}" class="btn btn-outline-success btn-sm">Utwórz grupę</a>
+        </div>
+      </div>
+    </div>
+    <div class="card card-krag">
+      <div class="card-body">
+        <h3 class="h6 fw-bold">Bezpieczeństwo danych</h3>
+        <p class="small text-muted mb-0">
+          Każdy post „Tylko ja” oraz „Tylko dla znajomych” wraz ze zdjęciami jest chroniony przed bezpośrednim dostępem przez adres URL.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

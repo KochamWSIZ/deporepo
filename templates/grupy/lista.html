@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Grupy — Krąg{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h4 fw-bold mb-0">Grupy tematyczne</h1>
+  <a href="{% url 'grupy:nowa' %}" class="btn btn-primary btn-sm">+ Nowa grupa</a>
+</div>
+
+<div class="row g-3">
+  {% for poz in grupy_z_statusem %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card card-krag h-100">
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h2 class="h6 fw-bold mb-0">{{ poz.grupa.nazwa }}</h2>
+            <span class="badge {% if poz.grupa.typ == 'prywatna' %}bg-dark{% else %}bg-success{% endif %}">
+              {{ poz.grupa.get_typ_display }}
+            </span>
+          </div>
+          {% if poz.grupa.typ == 'publiczna' or poz.status_czlonkostwa == 'czlonek' or user.czy_admin %}
+            <p class="text-muted small flex-grow-1">{{ poz.grupa.opis|default:"Brak opisu." }}</p>
+          {% else %}
+            <p class="text-muted small flex-grow-1 fst-italic">Grupa prywatna — opis i wpisy widoczne wyłącznie dla członków.</p>
+          {% endif %}
+          <div class="mt-3">
+            {% if poz.status_czlonkostwa == 'czlonek' or poz.grupa.typ == 'publiczna' or user.czy_admin %}
+              <a href="{% url 'grupy:szczegoly' poz.grupa.pk %}" class="btn btn-outline-primary btn-sm me-1">Otwórz</a>
+            {% endif %}
+            {% if not poz.status_czlonkostwa %}
+              <form method="post" action="{% url 'grupy:dolacz' poz.grupa.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-sm">
+                  {% if poz.grupa.typ == 'publiczna' %}Dołącz{% else %}Poproś o dołączenie{% endif %}
+                </button>
+              </form>
+            {% elif poz.status_czlonkostwa == 'oczekujace' %}
+              <span class="badge bg-warning text-dark">Oczekuje na akceptację</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="card card-krag p-4 text-center text-muted">
+        Brak grup. Utwórz pierwszą grupę!
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

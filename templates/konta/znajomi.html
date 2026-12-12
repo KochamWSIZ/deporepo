@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Znajomi — Krąg{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card card-krag mb-4">
+      <div class="card-header bg-white fw-semibold">Otrzymane zaproszenia</div>
+      <div class="card-body">
+        {% for zap in odebrane %}
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <a href="{% url 'konta:profil_uzytkownika' zap.od_uzytkownika.pk %}" class="fw-semibold text-decoration-none">
+              {{ zap.od_uzytkownika.username }}
+            </a>
+            <div class="d-flex gap-2">
+              <form method="post" action="{% url 'konta:akceptuj_zaproszenie' zap.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success btn-sm">Akceptuj</button>
+              </form>
+              <form method="post" action="{% url 'konta:odrzuc_zaproszenie' zap.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Odrzuć</button>
+              </form>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted small mb-0">Brak oczekujących zaproszeń.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card card-krag mb-4">
+      <div class="card-header bg-white fw-semibold">Moi znajomi ({{ znajomi|length }})</div>
+      <div class="card-body">
+        {% for osoba in znajomi %}
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+              <a href="{% url 'konta:profil_uzytkownika' osoba.pk %}" class="fw-semibold text-decoration-none">
+                {{ osoba.username }}
+              </a>
+              {% if osoba.czy_online %}
+                <span class="badge bg-success-subtle text-success ms-1">online</span>
+              {% else %}
+                <span class="badge bg-light text-muted ms-1">offline</span>
+              {% endif %}
+            </div>
+            <div class="d-flex gap-2">
+              <a href="{% url 'wiadomosci:nowa' osoba.pk %}" class="btn btn-outline-primary btn-sm">Napisz</a>
+              <form method="post" action="{% url 'konta:usun_znajomego' osoba.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">Usuń</button>
+              </form>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted small mb-0">Nie masz jeszcze znajomych.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card card-krag mb-4">
+      <div class="card-header bg-white fw-semibold">Poznaj innych użytkowników</div>
+      <div class="card-body">
+        {% for osoba in propozycje %}
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <a href="{% url 'konta:profil_uzytkownika' osoba.pk %}" class="text-decoration-none fw-semibold">
+              {{ osoba.username }}
+            </a>
+            <form method="post" action="{% url 'konta:wyslij_zaproszenie' osoba.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-primary btn-sm">Zaproś</button>
+            </form>
+          </div>
+        {% empty %}
+          <p class="text-muted small mb-0">Brak nowych propozycji.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card card-krag">
+      <div class="card-header bg-white fw-semibold">Zablokowani użytkownicy</div>
+      <div class="card-body">
+        {% for blok in zablokowani %}
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <span>{{ blok.zablokowany.username }}</span>
+            <form method="post" action="{% url 'konta:odblokuj' blok.zablokowany.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-secondary btn-sm">Odblokuj</button>
+            </form>
+          </div>
+        {% empty %}
+          <p class="text-muted small mb-0">Nikogo nie zablokowałeś.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

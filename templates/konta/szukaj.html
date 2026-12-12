@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Wyszukiwarka — Krąg{% endblock %}
+{% block content %}
+<div class="card card-krag mb-4">
+  <div class="card-body">
+    <h1 class="h5 fw-bold mb-3">Wyszukaj użytkowników i grupy</h1>
+    <form method="get" class="d-flex gap-2">
+      <input type="search" name="q" class="form-control" placeholder="Wpisz login użytkownika lub nazwę grupy..." value="{{ fraza }}">
+      <button type="submit" class="btn btn-primary">Szukaj</button>
+    </form>
+  </div>
+</div>
+
+{% if fraza %}
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card card-krag">
+      <div class="card-header bg-white fw-semibold">Użytkownicy</div>
+      <div class="card-body">
+        {% for u in uzytkownicy %}
+          <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+            <div class="d-flex align-items-center gap-2">
+              {% if u.avatar %}
+                <img src="{% url 'konta:chroniony_avatar' u.pk %}" alt="{{ u.username }}" class="avatar-sm">
+              {% else %}
+                <div class="avatar-sm avatar-placeholder">{{ u.username|slice:":1"|upper }}</div>
+              {% endif %}
+              <div>
+                <a href="{% url 'konta:profil_uzytkownika' u.pk %}" class="fw-semibold text-decoration-none">{{ u.username }}</a>
+                {% if u.profil_publiczny and u.miasto %}
+                  <div class="text-muted small">{{ u.miasto }}</div>
+                {% endif %}
+              </div>
+            </div>
+            <span class="badge bg-light text-dark border">
+              {% if u.profil_publiczny %}Publiczny{% else %}Prywatny{% endif %}
+            </span>
+          </div>
+        {% empty %}
+          <p class="text-muted small mb-0">Brak pasujących użytkowników.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card card-krag">
+      <div class="card-header bg-white fw-semibold">Grupy</div>
+      <div class="card-body">
+        {% for g in grupy %}
+          <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+            <div>
+              <div class="fw-semibold">{{ g.nazwa }}</div>
+              <span class="badge bg-secondary-subtle text-secondary">{{ g.get_typ_display }}</span>
+            </div>
+            <form method="post" action="{% url 'grupy:dolacz' g.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-primary btn-sm">
+                {% if g.typ == 'publiczna' %}Dołącz{% else %}Poproś o dołączenie{% endif %}
+              </button>
+            </form>
+          </div>
+        {% empty %}
+          <p class="text-muted small mb-0">Brak pasujących grup.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

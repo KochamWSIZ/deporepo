@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Profil {{ cel.username }} — Krąg{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card card-krag">
+      <div class="card-body text-center p-4">
+        {% if cel.avatar %}
+          <img src="{% url 'konta:chroniony_avatar' cel.pk %}" alt="Awatar {{ cel.username }}" class="avatar-lg mb-3">
+        {% else %}
+          <div class="avatar-lg avatar-placeholder mx-auto mb-3 fs-2">
+            {{ cel.username|slice:":1"|upper }}
+          </div>
+        {% endif %}
+
+        <h1 class="h4 fw-bold mb-1">{{ cel.username }}</h1>
+
+        {% if pokaz_status_online %}
+          <div class="mb-2">
+            {% if cel.czy_online %}
+              <span class="badge bg-success-subtle text-success border border-success-subtle">● Online</span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary">Offline</span>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if czy_pelny_widok %}
+          <span class="badge bg-light text-dark border mb-3">
+            {% if cel.profil_publiczny %}Profil publiczny{% else %}Profil tylko dla znajomych{% endif %}
+          </span>
+          {% if cel.opis %}
+            <p class="text-muted small mb-3">{{ cel.opis }}</p>
+          {% endif %}
+          <ul class="list-unstyled small text-start border-top pt-3 mb-3">
+            {% if czy_wlasny %}
+              <li class="mb-1"><strong>E-mail:</strong> {{ cel.email }}</li>
+              <li class="mb-1"><strong>Rola:</strong> {{ cel.get_rola_display }}</li>
+            {% endif %}
+            {% if cel.miasto %}
+              <li class="mb-1"><strong>Miasto:</strong> {{ cel.miasto }}</li>
+            {% endif %}
+            {% if cel.data_urodzenia %}
+              <li class="mb-1"><strong>Data urodzenia:</strong> {{ cel.data_urodzenia|date:"d.m.Y" }}</li>
+            {% endif %}
+          </ul>
+        {% else %}
+          <div class="alert alert-light border small text-muted mt-3">
+            Ten profil jest prywatny. Szczegóły i posty są widoczne wyłącznie dla znajomych.
+          </div>
+        {% endif %}
+
+        {% if czy_wlasny %}
+          <a href="{% url 'konta:edycja_profilu' %}" class="btn btn-primary btn-sm w-100">Edytuj profil</a>
+        {% else %}
+          <div class="d-grid gap-2 mt-3">
+            {% if czy_znajomy %}
+              <span class="badge bg-primary-subtle text-primary py-2">Jesteście znajomymi</span>
+              <form method="post" action="{% url 'konta:usun_znajomego' cel.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Usuń ze znajomych</button>
+              </form>
+            {% elif oczekujace_odebrane %}
+              <form method="post" action="{% url 'konta:akceptuj_zaproszenie' oczekujace_odebrane.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success btn-sm w-100">Akceptuj zaproszenie</button>
+              </form>
+            {% elif oczekujace_wyslane %}
+              <button class="btn btn-outline-secondary btn-sm w-100" disabled>Zaproszenie wysłane</button>
+            {% else %}
+              <form method="post" action="{% url 'konta:wyslij_zaproszenie' cel.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-sm w-100">Zaproś do znajomych</button>
+              </form>
+            {% endif %}
+
+            <form method="post" action="{% url 'konta:obserwuj' cel.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                {% if czy_obserwowany %}Przestań obserwować{% else %}Obserwuj{% endif %}
+              </button>
+            </form>
+
+            <a href="{% url 'wiadomosci:nowa' cel.pk %}" class="btn btn-outline-dark btn-sm">Wyślij wiadomość</a>
+
+            <div class="d-flex gap-2">
+              <a href="{% url 'moderacja:zglos' 'uzytkownik' cel.pk %}" class="btn btn-outline-warning btn-sm flex-fill">Zgłoś</a>
+              <form method="post" action="{% url 'konta:zablokuj' cel.pk %}" class="flex-fill">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm w-100">Zablokuj</button>
+              </form>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <h2 class="h5 fw-bold mb-3">Posty użytkownika</h2>
+    {% if czy_pelny_widok %}
+      {% for post in posty %}
+        {% include "tresci/_karta_posta.html" with post=post %}
+      {% empty %}
+        <div class="card card-krag p-4 text-center text-muted">
+          Brak widocznych postów do wyświetlenia.
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="card card-krag p-4 text-center text-muted">
+        Zaproś użytkownika do znajomych, aby zobaczyć jego aktywność.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

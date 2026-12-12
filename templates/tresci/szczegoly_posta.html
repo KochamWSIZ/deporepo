@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Szczegóły posta — Krąg{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="mb-3">
+      <a href="{% url 'tresci:tablica' %}" class="text-decoration-none small">&larr; Powrót do tablicy</a>
+    </div>
+
+    {% include "tresci/_karta_posta.html" with post=post %}
+
+    <div class="card card-krag mb-4">
+      <div class="card-header bg-white fw-semibold">Komentarze ({{ komentarze|length }})</div>
+      <div class="card-body">
+        {% for kom in komentarze %}
+          <div class="border-bottom pb-2 mb-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <a href="{% url 'konta:profil_uzytkownika' kom.autor.pk %}" class="fw-semibold text-decoration-none">{{ kom.autor.username }}</a>
+                <span class="text-muted small ms-2">{{ kom.utworzono|date:"d.m.Y H:i" }}</span>
+              </div>
+              <div class="d-flex gap-1">
+                {% if kom.autor_id == user.id or post.autor_id == user.id %}
+                  <form method="post" action="{% url 'tresci:usun_komentarz' kom.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm py-0">Usuń</button>
+                  </form>
+                {% endif %}
+                {% if kom.autor_id != user.id %}
+                  <a href="{% url 'moderacja:zglos' 'komentarz' kom.pk %}" class="btn btn-outline-warning btn-sm py-0">Zgłoś</a>
+                {% endif %}
+              </div>
+            </div>
+            <p class="mb-0 mt-1" style="white-space: pre-line;">{{ kom.tresc }}</p>
+          </div>
+        {% empty %}
+          <p class="text-muted small mb-0">Brak komentarzy. Bądź pierwszą osobą, która skomentuje.</p>
+        {% endfor %}
+
+        <form method="post" action="{% url 'tresci:dodaj_komentarz' post.pk %}" class="mt-3">
+          {% csrf_token %}
+          <div class="mb-2">{{ form_komentarz.tresc }}</div>
+          <button type="submit" class="btn btn-primary btn-sm">Dodaj komentarz</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

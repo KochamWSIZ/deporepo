@@ -1,0 +1,83 @@
+:root {
+  --krag-bg: #f4f6f9;
+  --krag-primary: #1f4e79;
+  --krag-accent: #2a7b9b;
+  --krag-card-radius: 0.85rem;
+}
+
+body {
+  background-color: var(--krag-bg);
+  color: #1f2937;
+  min-height: 100vh;
+}
+
+.navbar-krag {
+  background: linear-gradient(135deg, #16324f 0%, #1f4e79 65%, #2a7b9b 100%);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  font-weight: 700;
+  margin-right: 0.5rem;
+}
+
+.card-krag {
+  border: none;
+  border-radius: var(--krag-card-radius);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+.avatar-sm {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.avatar-lg {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.avatar-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #dbeafe;
+  color: #1e3a8a;
+  font-weight: 700;
+  border-radius: 50%;
+}
+
+.post-image {
+  max-height: 440px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 0.6rem;
+}
+
+.chat-bubble-me {
+  background-color: #1f4e79;
+  color: #ffffff;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+}
+
+.chat-bubble-other {
+  background-color: #e5e7eb;
+  color: #111827;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+}
+
+.auth-card {
+  max-width: 460px;
+  margin: 2.5rem auto;
+}

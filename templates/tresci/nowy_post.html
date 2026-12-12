@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Nowy post — Krąg{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card card-krag">
+      <div class="card-body p-4">
+        <h1 class="h4 fw-bold mb-3">Utwórz nowy post</h1>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.tresc.id_for_label }}">Treść</label>
+            {{ form.tresc }}
+            {% for error in form.tresc.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.zdjecie.id_for_label }}">Zdjęcie (JPG/PNG/WebP, maks. 5 MB)</label>
+            {{ form.zdjecie }}
+            {% for error in form.zdjecie.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="{{ form.widocznosc.id_for_label }}">Widoczność</label>
+            {{ form.widocznosc }}
+          </div>
+          <button type="submit" class="btn btn-primary">Opublikuj</button>
+          <a href="{% url 'tresci:tablica' %}" class="btn btn-outline-secondary">Anuluj</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

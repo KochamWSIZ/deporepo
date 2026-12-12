@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Logowanie — Krąg{% endblock %}
+{% block content %}
+<div class="card card-krag auth-card">
+  <div class="card-body p-4">
+    <h1 class="h4 fw-bold text-center mb-2">Zaloguj się do Kręgu</h1>
+    <p class="text-muted text-center small mb-4">Bezpieczny dostęp do Twoich znajomych, grup i wiadomości</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 small">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.username.id_for_label }}">Nazwa użytkownika</label>
+        {{ form.username }}
+        {% for error in form.username.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.password.id_for_label }}">Hasło</label>
+        {{ form.password }}
+        {% for error in form.password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Zaloguj się</button>
+    </form>
+    <hr class="my-4">
+    <p class="text-center small mb-0">
+      Nie masz jeszcze konta? <a href="{% url 'konta:rejestracja' %}">Zarejestruj się</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% load static %}
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Krąg — Bezpieczny Portal Społecznościowy{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="d-flex flex-column">
+<nav class="navbar navbar-expand-lg navbar-dark navbar-krag sticky-top shadow-sm">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center fw-semibold" href="{% url 'tresci:tablica' %}">
+      <span class="brand-mark">K</span>
+      <span>Krąg</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#glownaNawigacja" aria-controls="glownaNawigacja" aria-expanded="false" aria-label="Przełącz nawigację">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="glownaNawigacja">
+      {% if user.is_authenticated %}
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'tresci:tablica' %}">Tablica</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'konta:znajomi' %}">Znajomi</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'grupy:lista' %}">Grupy</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'wiadomosci:lista' %}">
+            Wiadomości
+            {% if nieprzeczytane_wiadomosci > 0 %}
+              <span class="badge bg-danger rounded-pill">{{ nieprzeczytane_wiadomosci }}</span>
+            {% endif %}
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'powiadomienia:lista' %}">
+            Powiadomienia
+            {% if nieprzeczytane_powiadomienia > 0 %}
+              <span class="badge bg-warning text-dark rounded-pill">{{ nieprzeczytane_powiadomienia }}</span>
+            {% endif %}
+          </a>
+        </li>
+        {% if user.czy_moderator %}
+        <li class="nav-item">
+          <a class="nav-link text-warning fw-semibold" href="{% url 'moderacja:panel' %}">Moderacja</a>
+        </li>
+        {% endif %}
+        {% if user.czy_admin %}
+        <li class="nav-item">
+          <a class="nav-link text-info fw-semibold" href="{% url 'konta:panel_admina' %}">Administracja</a>
+        </li>
+        {% endif %}
+      </ul>
+
+      <form class="d-flex me-lg-3 my-2 my-lg-0" method="get" action="{% url 'konta:szukaj' %}">
+        <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Szukaj osób lub grup..." value="{{ request.GET.q|default:'' }}" aria-label="Szukaj">
+        <button class="btn btn-outline-light btn-sm" type="submit">Szukaj</button>
+      </form>
+
+      <div class="d-flex align-items-center gap-2">
+        <a class="btn btn-light btn-sm" href="{% url 'konta:moj_profil' %}">
+          {{ user.username }}
+        </a>
+        <form method="post" action="{% url 'konta:wyloguj' %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-light btn-sm">Wyloguj</button>
+        </form>
+      </div>
+      {% else %}
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'konta:logowanie' %}">Logowanie</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'konta:rejestracja' %}">Rejestracja</a>
+        </li>
+      </ul>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4 flex-grow-1">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zamknij"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="py-3 text-center text-muted small border-top bg-white">
+  <div class="container">
+    Krąg &middot; Bezpieczny portal społecznościowy z kontrolą dostępu UUID
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

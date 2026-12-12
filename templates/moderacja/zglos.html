@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Zgłoś naruszenie — Krąg{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card card-krag">
+      <div class="card-body p-4">
+        <h1 class="h4 fw-bold mb-2">Zgłoś naruszenie</h1>
+        <p class="text-muted small mb-3">Zgłaszany obiekt: <strong>{{ opis_celu }}</strong></p>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.powod.id_for_label }}">Powód zgłoszenia</label>
+            {{ form.powod }}
+            {% for error in form.powod.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <button type="submit" class="btn btn-warning">Wyślij zgłoszenie</button>
+          <a href="{% url 'tresci:tablica' %}" class="btn btn-outline-secondary">Anuluj</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

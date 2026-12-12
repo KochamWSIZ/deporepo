@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Edycja profilu — Krąg{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card card-krag">
+      <div class="card-body p-4">
+        <h1 class="h4 fw-bold mb-3">Edytuj swój profil</h1>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.avatar.id_for_label }}">Awatar (JPG, PNG lub WebP, maks. 5 MB)</label>
+            {{ form.avatar }}
+            {% for error in form.avatar.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.opis.id_for_label }}">Opis profilu</label>
+            {{ form.opis }}
+            {% for error in form.opis.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" for="{{ form.miasto.id_for_label }}">Miasto</label>
+              {{ form.miasto }}
+              {% for error in form.miasto.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" for="{{ form.data_urodzenia.id_for_label }}">Data urodzenia</label>
+              {{ form.data_urodzenia }}
+              {% for error in form.data_urodzenia.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+          <div class="form-check form-switch mb-4">
+            {{ form.profil_publiczny }}
+            <label class="form-check-label" for="{{ form.profil_publiczny.id_for_label }}">
+              Profil publiczny (odznacz, aby ukryć szczegóły przed osobami spoza znajomych)
+            </label>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Zapisz zmiany</button>
+            <a href="{% url 'konta:moj_profil' %}" class="btn btn-outline-secondary">Anuluj</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

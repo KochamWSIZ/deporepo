@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Rozmowa z {{ rozmowca.username }} — Krąg{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <a href="{% url 'wiadomosci:lista' %}" class="text-decoration-none small">&larr; Wszystkie rozmowy</a>
+      <a href="{% url 'konta:profil_uzytkownika' rozmowca.pk %}" class="fw-semibold text-decoration-none">Profil: {{ rozmowca.username }}</a>
+    </div>
+
+    <div class="card card-krag">
+      <div class="card-header bg-white fw-semibold">
+        Prywatna rozmowa z {{ rozmowca.username }}
+      </div>
+      <div class="card-body" style="max-height: 460px; overflow-y: auto;">
+        {% for w in wiadomosci_lista %}
+          <div class="d-flex flex-column mb-3 {% if w.nadawca_id == user.id %}align-items-end{% else %}align-items-start{% endif %}">
+            <div class="p-3 {% if w.nadawca_id == user.id %}chat-bubble-me{% else %}chat-bubble-other{% endif %}" style="max-width: 78%;">
+              <div style="white-space: pre-line;">{{ w.tresc }}</div>
+            </div>
+            <div class="text-muted small mt-1">
+              {{ w.nadawca.username }} &middot; {{ w.utworzono|date:"d.m.Y H:i" }}
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-center text-muted small my-4">Brak wiadomości. Napisz pierwszą wiadomość!</p>
+        {% endfor %}
+      </div>
+      <div class="card-footer bg-white">
+        {% if czy_zablokowana %}
+          <div class="alert alert-warning mb-0 small">
+            Wysyłanie wiadomości w tej rozmowie jest zablokowane.
+          </div>
+        {% else %}
+          <form method="post">
+            {% csrf_token %}
+            <div class="input-group">
+              {{ form.tresc }}
+              <button type="submit" class="btn btn-primary">Wyślij</button>
+            </div>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

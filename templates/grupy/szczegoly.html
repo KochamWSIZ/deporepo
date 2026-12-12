@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ grupa.nazwa }} — Krąg{% endblock %}
+{% block content %}
+<div class="card card-krag mb-4">
+  <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <h1 class="h4 fw-bold mb-0">{{ grupa.nazwa }}</h1>
+        <span class="badge {% if grupa.typ == 'prywatna' %}bg-dark{% else %}bg-success{% endif %}">{{ grupa.get_typ_display }}</span>
+      </div>
+      <p class="text-muted small mb-1">{{ grupa.opis|default:"Brak opisu." }}</p>
+      <div class="small text-muted">Założyciel: <strong>{{ grupa.zalozyciel.username }}</strong> &middot; Członków: {{ czlonkowie|length }}</div>
+    </div>
+    <div>
+      {% if not czy_czlonek %}
+        <form method="post" action="{% url 'grupy:dolacz' grupa.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-sm">Dołącz do grupy</button>
+        </form>
+      {% elif not czy_zalozyciel %}
+        <form method="post" action="{% url 'grupy:opusc' grupa.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-danger btn-sm">Opuść grupę</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% if czy_czlonek and form_posta %}
+      <div class="card card-krag mb-4">
+        <div class="card-body">
+          <h2 class="h6 fw-bold mb-3">Dodaj wpis w grupie</h2>
+          <form method="post" action="{% url 'grupy:dodaj_post' grupa.pk %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-2">{{ form_posta.tresc }}</div>
+            <div class="row g-2 align-items-center">
+              <div class="col-md-8">{{ form_posta.zdjecie }}</div>
+              <div class="col-md-4"><button type="submit" class="btn btn-primary btn-sm w-100">Opublikuj</button></div>
+            </div>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+
+    {% for post in posty %}
+      {% include "tresci/_karta_posta.html" with post=post %}
+    {% empty %}
+      <div class="card card-krag p-4 text-center text-muted">
+        Brak postów w tej grupie.
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="col-lg-4">
+    {% if oczekujace %}
+      <div class="card card-krag mb-3">
+        <div class="card-header bg-white fw-semibold">Prośby o dołączenie</div>
+        <div class="card-body">
+          {% for cz in oczekujace %}
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+              <span>{{ cz.uzytkownik.username }}</span>
+              <div class="d-flex gap-1">
+                <form method="post" action="{% url 'grupy:akceptuj' cz.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-success btn-sm">Akceptuj</button>
+                </form>
+                <form method="post" action="{% url 'grupy:odrzuc' cz.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-secondary btn-sm">Odrzuć</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card card-krag">
+      <div class="card-header bg-white fw-semibold">Członkowie grupy</div>
+      <div class="card-body">
+        {% for cz in czlonkowie %}
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <a href="{% url 'konta:profil_uzytkownika' cz.uzytkownik.pk %}" class="text-decoration-none">{{ cz.uzytkownik.username }}</a>
+            {% if czy_zalozyciel and cz.uzytkownik_id != grupa.zalozyciel_id %}
+              <form method="post" action="{% url 'grupy:usun_czlonka' cz.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm py-0">Usuń</button>
+              </form>
+            {% elif cz.uzytkownik_id == grupa.zalozyciel_id %}
+              <span class="badge bg-primary-subtle text-primary">Założyciel</span>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Nowa grupa — Krąg{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card card-krag">
+      <div class="card-body p-4">
+        <h1 class="h4 fw-bold mb-3">Utwórz nową grupę</h1>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.nazwa.id_for_label }}">Nazwa grupy</label>
+            {{ form.nazwa }}
+            {% for error in form.nazwa.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.opis.id_for_label }}">Opis</label>
+            {{ form.opis }}
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="{{ form.typ.id_for_label }}">Typ grupy</label>
+            {{ form.typ }}
+          </div>
+          <button type="submit" class="btn btn-primary">Utwórz grupę</button>
+          <a href="{% url 'grupy:lista' %}" class="btn btn-outline-secondary">Anuluj</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

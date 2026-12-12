@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Panel administratora — Krąg{% endblock %}
+{% block content %}
+<h1 class="h4 fw-bold mb-4">Panel administratora</h1>
+
+<div class="card card-krag mb-4">
+  <div class="card-header bg-white fw-semibold">Zarządzanie użytkownikami i rolami</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Login</th>
+          <th>E-mail</th>
+          <th>Rola</th>
+          <th>Status</th>
+          <th>Zmień rolę</th>
+          <th>Blokada</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in uzytkownicy %}
+        <tr>
+          <td><a href="{% url 'konta:profil_uzytkownika' u.pk %}">{{ u.username }}</a></td>
+          <td class="small text-muted">{{ u.email }}</td>
+          <td><span class="badge bg-primary-subtle text-primary">{{ u.get_rola_display }}</span></td>
+          <td>
+            {% if u.czy_zablokowany %}
+              <span class="badge bg-danger">Zablokowany</span>
+            {% else %}
+              <span class="badge bg-success">Aktywny</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.pk != user.pk %}
+              <form method="post" action="{% url 'konta:zmien_role' u.pk %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <select name="rola" class="form-select form-select-sm" aria-label="Rola">
+                  {% for kod, etykieta in role_choices %}
+                    <option value="{{ kod }}" {% if u.rola == kod %}selected{% endif %}>{{ etykieta }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-primary btn-sm">Zapisz</button>
+              </form>
+            {% else %}
+              <span class="text-muted small">Własne konto</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.pk != user.pk %}
+              <form method="post" action="{% url 'konta:przelacz_blokade' u.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm {% if u.czy_zablokowany %}btn-success{% else %}btn-outline-danger{% endif %}">
+                  {% if u.czy_zablokowany %}Odblokuj{% else %}Zablokuj{% endif %}
+                </button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card card-krag">
+  <div class="card-header bg-white fw-semibold">Ostatnie zdarzenia audytu bezpieczeństwa</div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Czas</th>
+          <th>Użytkownik</th>
+          <th>Akcja</th>
+          <th>Obiekt</th>
+          <th>IP</th>
+          <th>Szczegóły</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logi %}
+        <tr>
+          <td class="small">{{ log.utworzono|date:"d.m.Y H:i:s" }}</td>
+          <td class="small">{{ log.uzytkownik.username|default:"anonim" }}</td>
+          <td><span class="badge bg-secondary-subtle text-dark">{{ log.get_akcja_display }}</span></td>
+          <td class="small">{{ log.obiekt_typ }}</td>
+          <td class="small text-muted">{{ log.adres_ip|default:"-" }}</td>
+          <td class="small">{{ log.szczegoly }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-3">Brak zapisanych zdarzeń.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+<div class="card card-krag mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <div class="d-flex align-items-center gap-2">
+        {% if post.autor.avatar %}
+          <img src="{% url 'konta:chroniony_avatar' post.autor.pk %}" alt="{{ post.autor.username }}" class="avatar-sm">
+        {% else %}
+          <div class="avatar-sm avatar-placeholder">{{ post.autor.username|slice:":1"|upper }}</div>
+        {% endif %}
+        <div>
+          <a href="{% url 'konta:profil_uzytkownika' post.autor.pk %}" class="fw-semibold text-decoration-none">
+            {{ post.autor.username }}
+          </a>
+          {% if post.grupa %}
+            <span class="text-muted small">w grupie</span>
+            <a href="{% url 'grupy:szczegoly' post.grupa.pk %}" class="small fw-semibold text-decoration-none">{{ post.grupa.nazwa }}</a>
+          {% endif %}
+          <div class="text-muted small">
+            {{ post.utworzono|date:"d.m.Y H:i" }} &middot;
+            <span class="badge bg-light text-dark border">{{ post.get_widocznosc_display }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-1">
+        {% if post.autor_id == user.id %}
+          <a href="{% url 'tresci:edytuj_post' post.pk %}" class="btn btn-outline-secondary btn-sm">Edytuj</a>
+          <a href="{% url 'tresci:usun_post' post.pk %}" class="btn btn-outline-danger btn-sm">Usuń</a>
+        {% elif post.grupa and post.grupa.zalozyciel_id == user.id %}
+          <a href="{% url 'tresci:usun_post' post.pk %}" class="btn btn-outline-danger btn-sm">Usuń</a>
+        {% endif %}
+        {% if post.autor_id != user.id %}
+          <a href="{% url 'moderacja:zglos' 'post' post.pk %}" class="btn btn-outline-warning btn-sm">Zgłoś</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <p class="mb-2" style="white-space: pre-line;">{{ post.tresc }}</p>
+
+    {% if post.hashtagi %}
+      <div class="mb-2 d-flex flex-wrap gap-1">
+        {% for h in post.hashtagi %}
+          <a href="{% url 'tresci:tablica' %}?tag={{ h|urlencode }}" class="badge bg-primary-subtle text-primary text-decoration-none">#{{ h }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if post.zdjecie %}
+      <div class="my-3">
+        <img src="{% url 'tresci:chronione_zdjecie' post.pk %}" alt="Zdjęcie do posta" class="post-image">
+      </div>
+    {% endif %}
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center border-top pt-2 mt-2 gap-2">
+      <div class="d-flex align-items-center gap-1 flex-wrap">
+        <form method="post" action="{% url 'tresci:przelacz_polubienie' post.pk %}" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <input type="hidden" name="reakcja" value="like">
+          <button type="submit" class="btn btn-sm btn-outline-primary">👍 {{ post.polubienia.count }}</button>
+        </form>
+        <form method="post" action="{% url 'tresci:przelacz_polubienie' post.pk %}" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <input type="hidden" name="reakcja" value="serce">
+          <button type="submit" class="btn btn-sm btn-outline-danger" title="Super">❤️</button>
+        </form>
+        <form method="post" action="{% url 'tresci:przelacz_polubienie' post.pk %}" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <input type="hidden" name="reakcja" value="smiech">
+          <button type="submit" class="btn btn-sm btn-outline-warning" title="Haha">😂</button>
+        </form>
+      </div>
+      <a href="{% url 'tresci:szczegoly_posta' post.pk %}" class="btn btn-sm btn-light">
+        Komentarze ({{ post.komentarze.count }}) &rarr;
+      </a>
+    </div>
+  </div>
+</div>
